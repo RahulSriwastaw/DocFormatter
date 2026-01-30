@@ -342,14 +342,12 @@ async function seedTemplates() {
       description: "Standard formatting for academic papers with headers and page numbers.",
       category: "academic",
       pythonCode: "def format(doc): pass", // Placeholder
-      previewImageUrl: null
     });
     await storage.createTemplate({
       name: "Corporate Report",
       description: "Professional report style with cover page and branding.",
       category: "corporate",
       pythonCode: "def format(doc): pass",
-      previewImageUrl: null
     });
   }
 }

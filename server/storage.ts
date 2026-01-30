@@ -2,7 +2,7 @@ import { db } from "./db";
 import { 
   documents, templates,
   type Document, type InsertDocument, type UpdateDocumentStatusRequest,
-  type Template, type InsertTemplate 
+  type Template 
 } from "@shared/schema";
 import { eq } from "drizzle-orm";
 
@@ -15,7 +15,7 @@ export interface IStorage {
   
   // Templates
   getTemplates(): Promise<Template[]>;
-  createTemplate(template: InsertTemplate): Promise<Template>;
+  createTemplate(template: Template): Promise<Template>;
   getTemplate(id: number): Promise<Template | undefined>;
 }
 
@@ -48,7 +48,7 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(templates);
   }
 
-  async createTemplate(insertTemplate: InsertTemplate): Promise<Template> {
+  async createTemplate(insertTemplate: any): Promise<Template> {
     const [template] = await db.insert(templates).values(insertTemplate).returning();
     return template;
   }

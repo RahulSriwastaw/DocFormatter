@@ -11,8 +11,9 @@ export function useDocuments() {
       return api.documents.list.responses[200].parse(await res.json());
     },
     // Poll every 5 seconds if there are processing documents
-    refetchInterval: (data) => {
-      if (!data) return false;
+    refetchInterval: (query) => {
+      const data = query.state.data;
+      if (!data || !Array.isArray(data)) return false;
       const processing = data.some(d => 
         ["uploaded", "analyzing", "formatting"].includes(d.status)
       );
@@ -31,7 +32,8 @@ export function useDocument(id: number) {
       if (!res.ok) throw new Error("Failed to fetch document");
       return api.documents.get.responses[200].parse(await res.json());
     },
-    refetchInterval: (data) => {
+    refetchInterval: (query) => {
+      const data = query.state.data;
       if (!data) return false;
       // Poll if actively processing
       return ["uploaded", "analyzing", "formatting"].includes(data.status) ? 2000 : false;
