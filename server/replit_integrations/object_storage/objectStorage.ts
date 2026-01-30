@@ -156,11 +156,21 @@ export class ObjectStorageService {
 
   // Gets the object entity file from the object path.
   async getObjectEntityFile(objectPath: string): Promise<File> {
-    if (!objectPath.startsWith("/objects/")) {
-      throw new ObjectNotFoundError();
+    const normalizedPath = objectPath.startsWith("/") ? objectPath : `/${objectPath}`;
+    
+    if (!normalizedPath.startsWith("/objects/")) {
+      // If it's a raw path from normalizeObjectEntityPath result like /replit-objstore-...
+      const { bucketName, objectName } = parseObjectPath(normalizedPath);
+      const bucket = objectStorageClient.bucket(bucketName);
+      const objectFile = bucket.file(objectName);
+      const [exists] = await objectFile.exists();
+      if (!exists) {
+        throw new ObjectNotFoundError();
+      }
+      return objectFile;
     }
 
-    const parts = objectPath.slice(1).split("/");
+    const parts = normalizedPath.slice(1).split("/");
     if (parts.length < 2) {
       throw new ObjectNotFoundError();
     }

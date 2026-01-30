@@ -20,7 +20,7 @@ export default function NewDocument() {
       try {
         await createDocument.mutateAsync({
           originalFilename: file.name,
-          storagePath: file.response.body.objectPath || `/uploads/${file.id}`, // Fallback if direct response differs
+          storagePath: file.meta.objectPath || `/uploads/${file.id}`, // Use metadata set in getUploadParameters
           fileSize: file.size,
           contentType: file.type,
         });
