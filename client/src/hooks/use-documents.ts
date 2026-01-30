@@ -12,9 +12,9 @@ export function useDocuments() {
     },
     // Poll every 5 seconds if there are processing documents
     refetchInterval: (query) => {
-      const data = query.state.data;
+      const data = query?.state?.data;
       if (!data || !Array.isArray(data)) return false;
-      const processing = data.some(d => 
+      const processing = data.some((d: any) => 
         ["uploaded", "analyzing", "formatting"].includes(d.status)
       );
       return processing ? 5000 : false;
@@ -33,7 +33,7 @@ export function useDocument(id: number) {
       return api.documents.get.responses[200].parse(await res.json());
     },
     refetchInterval: (query) => {
-      const data = query.state.data;
+      const data = query?.state?.data as any;
       if (!data) return false;
       // Poll if actively processing
       return ["uploaded", "analyzing", "formatting"].includes(data.status) ? 2000 : false;

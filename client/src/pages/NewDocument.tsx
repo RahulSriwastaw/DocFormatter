@@ -87,8 +87,6 @@ export default function NewDocument() {
             <ObjectUploader
               onGetUploadParameters={getUploadParameters}
               onComplete={handleUploadComplete}
-              buttonClassName="hidden" // Hiding default button to use custom trigger if possible, but ObjectUploader renders its own button. 
-              // We'll wrap it or style it. Since ObjectUploader accepts children:
             >
               <div className="px-8 py-4 bg-primary text-primary-foreground rounded-xl font-semibold shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5 transition-all cursor-pointer flex items-center gap-2">
                 <FileText className="w-5 h-5" />
