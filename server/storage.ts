@@ -1,8 +1,8 @@
 import { db } from "./db";
-import { 
+import {
   documents, templates,
   type Document, type InsertDocument, type UpdateDocumentStatusRequest,
-  type Template 
+  type Template
 } from "@shared/schema";
 import { eq } from "drizzle-orm";
 
@@ -12,7 +12,8 @@ export interface IStorage {
   getDocument(id: number): Promise<Document | undefined>;
   createDocument(doc: InsertDocument): Promise<Document>;
   updateDocumentStatus(id: number, updates: UpdateDocumentStatusRequest): Promise<Document>;
-  
+  deleteDocument(id: number): Promise<void>;
+
   // Templates
   getTemplates(): Promise<Template[]>;
   createTemplate(template: Template): Promise<Template>;
@@ -41,6 +42,10 @@ export class DatabaseStorage implements IStorage {
       .where(eq(documents.id, id))
       .returning();
     return updated;
+  }
+
+  async deleteDocument(id: number): Promise<void> {
+    await db.delete(documents).where(eq(documents.id, id));
   }
 
   // Templates

@@ -1,0 +1,39 @@
+// FIX FOR BLANK SCREEN IN DocumentDetail.tsx
+// Add this code RIGHT BEFORE the "return (" statement (around line 143)
+
+  // Fix: Add loading and null document checks
+  if (isLoading) {
+    return (
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+        <div className="space-y-6">
+          <Skeleton className="h-12 w-3/4" />
+          <Skeleton className="h-64 w-full" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+      </main>
+    );
+  }
+
+  if (!document) {
+    return (
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+        <div className="text-center py-12">
+          <h2 className="text-2xl font-bold text-foreground">Document not found</h2>
+          <p className="text-muted-foreground mt-2">The document you're looking for doesn't exist.</p>
+        </div>
+      </main>
+    );
+  }
+
+// IMPORTANT: Place this code AFTER the handleLogoUpload function (line 141)
+// and BEFORE the existing "return (" statement (line 143)
+
+/* 
+STEP-BY-STEP:
+1. Open client/src/pages/DocumentDetail.tsx
+2. Find line 141 (end of handleLogoUpload function with closing brace and semicolon)
+3. After the closing }; add a blank line
+4. Paste the code above
+5. Save the file
+6. Refresh the browser - page should now show loading state then document details
+*/

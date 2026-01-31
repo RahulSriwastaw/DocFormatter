@@ -1,0 +1,47 @@
+[
+  {
+    "id": "TC001",
+    "title": "list_all_documents",
+    "description": "Verify that the GET /api/documents endpoint returns a list of all documents with correct status code 200 and expected data structure."
+  },
+  {
+    "id": "TC002",
+    "title": "create_new_document",
+    "description": "Test the POST /api/documents endpoint to create a new document with valid JSON payload and verify response status 201 and document creation."
+  },
+  {
+    "id": "TC003",
+    "title": "get_document_details",
+    "description": "Validate the GET /api/documents/{id} endpoint returns correct document details for a valid document ID with status 200, and returns 404 for non-existent IDs."
+  },
+  {
+    "id": "TC004",
+    "title": "start_document_analysis",
+    "description": "Test the POST /api/documents/{id}/analyze endpoint to initiate AI-powered document structure analysis and verify response status 200 indicating analysis started."
+  },
+  {
+    "id": "TC005",
+    "title": "start_document_formatting",
+    "description": "Verify the POST /api/documents/{id}/format endpoint accepts formatting options, triggers backend code generation and formatting, and returns status 200."
+  },
+  {
+    "id": "TC006",
+    "title": "get_formatted_document_download_url",
+    "description": "Test the GET /api/documents/{id}/download endpoint to retrieve the download URL for the formatted document and verify response status 200 with valid URL."
+  },
+  {
+    "id": "TC007",
+    "title": "list_all_templates",
+    "description": "Verify the GET /api/templates endpoint returns a list of all available formatting templates with status 200 and correct data format."
+  },
+  {
+    "id": "TC008",
+    "title": "request_upload_url",
+    "description": "Test the POST /api/uploads/request-url endpoint to request a file upload URL and verify the response contains a valid upload URL and path with status 200."
+  },
+  {
+    "id": "TC009",
+    "title": "local_file_upload_dev_only",
+    "description": "Validate the PUT /api/uploads/local endpoint for local file upload in development environment, ensuring it accepts a file path query parameter and returns status 200 on success."
+  }
+]

@@ -1,18 +1,10 @@
-import { useDocuments } from "@/hooks/use-documents";
+import { useDocuments, useDeleteDocument } from "@/hooks/use-documents";
 import { Link } from "wouter";
 import { Plus, ArrowRight, FileText, Calendar, MoreVertical, Trash2 } from "lucide-react";
 import { format } from "date-fns";
-import { Navigation, MobileNav } from "@/components/Navigation";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,6 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Dashboard() {
   const { data: documents, isLoading } = useDocuments();
+  const deleteDoc = useDeleteDocument();
 
   if (isLoading) {
     return <DashboardSkeleton />;
@@ -31,12 +24,10 @@ export default function Dashboard() {
   const isEmpty = !documents || documents.length === 0;
 
   return (
-    <div className="min-h-screen bg-background md:pl-64 pb-20 md:pb-0">
-      <Navigation />
-      
+    <>
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-        <PageHeader 
-          title="Documents" 
+        <PageHeader
+          title="Documents"
           description="Manage and format your document collection."
         >
           <Link href="/new">
@@ -52,14 +43,14 @@ export default function Dashboard() {
         ) : (
           <div className="grid gap-6">
             {documents.map((doc) => (
-              <div 
+              <div
                 key={doc.id}
                 className="group relative bg-card border border-border/50 rounded-2xl p-6 transition-all duration-300 hover:shadow-xl hover:shadow-primary/5 hover:border-primary/20 flex flex-col md:flex-row md:items-center gap-6"
               >
                 <div className="bg-primary/5 p-4 rounded-xl group-hover:bg-primary/10 transition-colors">
                   <FileText className="w-8 h-8 text-primary" />
                 </div>
-                
+
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-3 mb-1">
                     <h3 className="text-lg font-bold text-foreground truncate group-hover:text-primary transition-colors">
@@ -67,7 +58,7 @@ export default function Dashboard() {
                     </h3>
                     <StatusBadge status={doc.status as any} />
                   </div>
-                  
+
                   <div className="flex items-center gap-4 text-sm text-muted-foreground">
                     <span className="flex items-center gap-1.5">
                       <Calendar className="w-3.5 h-3.5" />
@@ -85,7 +76,7 @@ export default function Dashboard() {
                       <ArrowRight className="w-4 h-4 ml-2" />
                     </Button>
                   </Link>
-                  
+
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="icon" className="rounded-xl">
@@ -93,7 +84,14 @@ export default function Dashboard() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem className="text-destructive focus:text-destructive">
+                      <DropdownMenuItem
+                        className="text-destructive focus:text-destructive cursor-pointer"
+                        onClick={() => {
+                          if (confirm("Are you sure you want to delete this document?")) {
+                            deleteDoc.mutate(doc.id);
+                          }
+                        }}
+                      >
                         <Trash2 className="w-4 h-4 mr-2" />
                         Delete
                       </DropdownMenuItem>
@@ -105,9 +103,7 @@ export default function Dashboard() {
           </div>
         )}
       </main>
-      
-      <MobileNav />
-    </div>
+    </>
   );
 }
 
@@ -133,21 +129,18 @@ function EmptyState() {
 
 function DashboardSkeleton() {
   return (
-    <div className="min-h-screen bg-background md:pl-64">
-      <Navigation />
-      <div className="max-w-7xl mx-auto px-4 py-12">
-        <div className="flex justify-between items-center mb-8">
-          <div className="space-y-2">
-            <Skeleton className="h-10 w-48" />
-            <Skeleton className="h-5 w-96" />
-          </div>
-          <Skeleton className="h-10 w-32" />
+    <div className="max-w-7xl mx-auto px-4 py-8 md:py-12">
+      <div className="flex justify-between items-center mb-8">
+        <div className="space-y-2">
+          <Skeleton className="h-10 w-48" />
+          <Skeleton className="h-5 w-96" />
         </div>
-        <div className="space-y-4">
-          {[1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-24 w-full rounded-2xl" />
-          ))}
-        </div>
+        <Skeleton className="h-10 w-32" />
+      </div>
+      <div className="space-y-4">
+        {[1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-24 w-full rounded-2xl" />
+        ))}
       </div>
     </div>
   );

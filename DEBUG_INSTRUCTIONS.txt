@@ -1,0 +1,35 @@
+// DEBUGGING STEPS FOR BLANK SCREEN
+
+// Step 1: Open browser DevTools (F12)
+// Step 2: Go to Console tab
+// Step 3: Clear console (trash icon)
+// Step 4: Navigate to http://localhost:5000/document/10
+// Step 5: Look for errors
+
+// Common errors to look for:
+// 1. "Cannot read property 'originalFilename' of undefined"
+// 2. "document is undefined"  
+// 3. "Hydration error"
+// 4. React router errors
+// 5. API fetch errors
+
+// Step 6: Check Network tab
+// - Click on /api/documents/10 request
+// - Check if response is 200 OK
+// - Check if response body has document data
+
+// Step 7: Add console.log to see what's happening
+// In DocumentDetail.tsx line 35, you should see:
+// console.log("[DocumentDetail] document:", document, "isLoading:", isLoading);
+
+// If you see console logs, please share what they show:
+// Example:
+// [DocumentDetail] Component rendering
+// [DocumentDetail] match: true params: {id: "10"}
+// [DocumentDetail] Parsed ID: 10
+// [DocumentDetail] document: undefined isLoading: true
+// <-- This means it's loading
+// [DocumentDetail] document: {...} isLoading: false  
+// <-- This means data loaded
+
+// IMPORTANT: After checking console, let me know what you see!

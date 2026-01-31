@@ -1,5 +1,4 @@
 import { useLocation } from "wouter";
-import { Navigation, MobileNav } from "@/components/Navigation";
 import { PageHeader } from "@/components/PageHeader";
 import { ObjectUploader } from "@/components/ObjectUploader";
 import { useCreateDocument } from "@/hooks/use-documents";
@@ -15,7 +14,7 @@ export default function NewDocument() {
     // result comes from Uppy dashboard
     // We expect successful array of files
     const file = result.successful[0];
-    
+
     if (file) {
       try {
         await createDocument.mutateAsync({
@@ -41,26 +40,24 @@ export default function NewDocument() {
         contentType: file.type,
       }),
     });
-    
+
     const { uploadURL, objectPath } = await res.json();
-    
+
     // Attach objectPath to file metadata for retrieval later
     file.meta = { ...file.meta, objectPath };
-    
+
     return {
-      method: "PUT",
+      method: "PUT" as const,
       url: uploadURL,
       headers: { "Content-Type": file.type },
     };
   };
 
   return (
-    <div className="min-h-screen bg-background md:pl-64 pb-20 md:pb-0">
-      <Navigation />
-      
+    <>
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-        <Button 
-          variant="ghost" 
+        <Button
+          variant="ghost"
           onClick={() => setLocation("/dashboard")}
           className="mb-6 pl-0 hover:bg-transparent hover:text-primary"
         >
@@ -68,8 +65,8 @@ export default function NewDocument() {
           Back to Dashboard
         </Button>
 
-        <PageHeader 
-          title="Upload Document" 
+        <PageHeader
+          title="Upload Document"
           description="Upload a Word document or text file to begin formatting."
         />
 
@@ -78,7 +75,7 @@ export default function NewDocument() {
             <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mb-6">
               <Upload className="w-10 h-10 text-primary" />
             </div>
-            
+
             <h3 className="text-2xl font-bold mb-3">Drop your file here</h3>
             <p className="text-muted-foreground max-w-md mb-8">
               Support for .docx, .txt, and markdown files. Max file size 10MB.
@@ -109,8 +106,6 @@ export default function NewDocument() {
           ))}
         </div>
       </main>
-      
-      <MobileNav />
-    </div>
+    </>
   );
 }

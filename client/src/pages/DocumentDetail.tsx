@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { useRoute } from "wouter";
 import { useDocument, useAnalyzeDocument, useFormatDocument } from "@/hooks/use-documents";
 import { useTemplates } from "@/hooks/use-templates";
-import { Navigation, MobileNav } from "@/components/Navigation";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ObjectUploader } from "@/components/ObjectUploader";
+import TemplateSelector from "@/components/TemplateSelector";
+import { VerificationBadge } from "@/components/VerificationBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,18 +14,29 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { FileText, Wand2, Download, ChevronRight, Check, Image as ImageIcon, LayoutTemplate } from "lucide-react";
+import { FileText, Wand2, Download, ChevronRight, Check, Image as ImageIcon, LayoutTemplate, Upload, FolderOutput, FileDown } from "lucide-react";
 import { api, buildUrl } from "@shared/routes";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
 
 export default function DocumentDetail() {
+  console.log("[DocumentDetail] Component rendering");
+
   const [match, params] = useRoute("/document/:id");
+  console.log("[DocumentDetail] match:", match, "params:", params);
+
   const id = parseInt(params?.id || "0");
-  
+  console.log("[DocumentDetail] Parsed ID:", id);
+
   const { data: document, isLoading } = useDocument(id);
+  console.log("[DocumentDetail] document:", document, "isLoading:", isLoading);
+
   const { data: templates } = useTemplates();
+  console.log("[DocumentDetail] templates:", templates);
+
   const analyze = useAnalyzeDocument();
   const formatDoc = useFormatDocument();
 
@@ -34,6 +46,35 @@ export default function DocumentDetail() {
   const [templateId, setTemplateId] = useState<string>("");
   const [includePageNumbers, setIncludePageNumbers] = useState(true);
   const [logoPath, setLogoPath] = useState<string | undefined>(undefined);
+  const [logoPosition, setLogoPosition] = useState<'left' | 'center' | 'right'>('right');
+  const [logoOpacity, setLogoOpacity] = useState(100);
+  const [logoSize, setLogoSize] = useState(1.0);
+  const [logoFirstPageOnly, setLogoFirstPageOnly] = useState(false);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<number | undefined>(undefined);
+
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Apply template mutation
+  const applyTemplate = useMutation({
+    mutationFn: async () => {
+      if (!selectedTemplateId) throw new Error("No template selected");
+      const res = await fetch(`/api/documents/${id}/apply-template`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ templateId: selectedTemplateId }),
+      });
+      if (!res.ok) throw new Error('Failed to apply template');
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({ title: "Template Applied", description: "Document is being formatted with the selected template." });
+      queryClient.invalidateQueries({ queryKey: [api.documents.get.path, id] });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
 
   // Trigger analysis if just uploaded
   useEffect(() => {
@@ -44,8 +85,11 @@ export default function DocumentDetail() {
   }, [document?.status]);
 
   if (isLoading || !document) {
+    console.log("[DocumentDetail] Showing skeleton - isLoading:", isLoading, "document:", document);
     return <DetailSkeleton />;
   }
+
+  console.log("[DocumentDetail] Rendering main content");
 
   const isProcessing = ["analyzing", "formatting"].includes(document.status);
   const isReadyToFormat = document.status === "analyzed" || document.status === "completed";
@@ -60,6 +104,10 @@ export default function DocumentDetail() {
         footerText,
         includePageNumbers,
         logoStoragePath: logoPath,
+        logoPosition,
+        logoOpacity,
+        logoSize,
+        logoFirstPageOnly,
       }
     });
   };
@@ -76,6 +124,18 @@ export default function DocumentDetail() {
     }
   };
 
+  const handleDownloadPDF = async () => {
+    try {
+      const res = await fetch(`/api/documents/${id}/download-pdf`);
+      if (!res.ok) throw new Error("PDF download failed");
+      const data = await res.json();
+      window.open(data.url, "_blank");
+    } catch (e) {
+      console.error(e);
+      toast({ title: "Error", description: "Failed to generate PDF", variant: "destructive" });
+    }
+  };
+
   const handleLogoUpload = async (result: any) => {
     const file = result.successful[0];
     if (file) {
@@ -84,22 +144,54 @@ export default function DocumentDetail() {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-background md:pl-64 pb-20 md:pb-0">
-      <Navigation />
-      
+  // Fix blank screen: Check if document is loading or not found
+  if (isLoading) {
+    return (
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-        <PageHeader 
-          title="Document Studio" 
+        <div className="space-y-6">
+          <Skeleton className="h-12 w-3/4" />
+          <Skeleton className="h-64 w-full" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+      </main>
+    );
+  }
+
+  if (!document) {
+    return (
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+        <div className="text-center py-12">
+          <h2 className="text-2xl font-bold">Document not found</h2>
+          <p className="text-muted-foreground mt-2">The document you're looking for doesn't exist.</p>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+        <PageHeader
+          title="Document Studio"
           description={document.originalFilename}
         >
           <div className="flex items-center gap-3">
             <StatusBadge status={document.status as any} />
+            <VerificationBadge
+              verificationStatus={document.verificationStatus}
+              verificationDetails={document.verificationDetails}
+            />
             {isCompleted && (
-              <Button onClick={handleDownload} className="rounded-xl shadow-lg shadow-primary/20">
-                <Download className="w-4 h-4 mr-2" />
-                Download Result
-              </Button>
+              <>
+                <Button onClick={handleDownload} className="rounded-xl shadow-lg shadow-primary/20">
+                  <Download className="w-4 h-4 mr-2" />
+                  Download DOCX
+                </Button>
+                <Button onClick={handleDownloadPDF} variant="outline" className="rounded-xl">
+                  <FileDown className="w-4 h-4 mr-2" />
+                  Download PDF
+                </Button>
+              </>
             )}
           </div>
         </PageHeader>
@@ -131,8 +223,8 @@ export default function DocumentDetail() {
 
                 <div className="space-y-2">
                   <Label>Header Text</Label>
-                  <Input 
-                    value={headerText} 
+                  <Input
+                    value={headerText}
                     onChange={e => setHeaderText(e.target.value)}
                     placeholder="Company Confidential"
                     className="rounded-xl"
@@ -142,8 +234,8 @@ export default function DocumentDetail() {
 
                 <div className="space-y-2">
                   <Label>Footer Text</Label>
-                  <Input 
-                    value={footerText} 
+                  <Input
+                    value={footerText}
                     onChange={e => setFooterText(e.target.value)}
                     placeholder="Page {page}"
                     className="rounded-xl"
@@ -160,29 +252,18 @@ export default function DocumentDetail() {
                       <Button variant="ghost" size="sm" onClick={() => setLogoPath(undefined)}>Remove</Button>
                     </div>
                   ) : (
-                    <ObjectUploader
-                      onGetUploadParameters={async (file) => {
-                         const res = await fetch("/api/uploads/request-url", {
-                          method: "POST",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({ name: file.name, size: file.size, contentType: file.type }),
-                        });
-                        const { uploadURL } = await res.json();
-                        return { method: "PUT", url: uploadURL, headers: { "Content-Type": file.type } };
-                      }}
-                      onComplete={handleLogoUpload}
-                    >
-                      <div className="w-full border-2 border-dashed border-border rounded-xl p-4 text-center cursor-pointer hover:bg-muted/50 transition-colors">
-                        <UploadIcon />
-                        <span className="text-xs text-muted-foreground mt-2 block">Upload PNG/JPG</span>
-                      </div>
-                    </ObjectUploader>
+                    // <ObjectUploader ...>
+                    <div className="w-full border-2 border-dashed border-border rounded-xl p-4 text-center cursor-pointer hover:bg-muted/50 transition-colors">
+                      <UploadIcon />
+                      <span className="text-xs text-muted-foreground mt-2 block">Upload Disabled (Debug)</span>
+                    </div>
+                    // </ObjectUploader>
                   )}
                 </div>
 
                 <div className="flex items-center space-x-2 pt-2">
-                  <Checkbox 
-                    id="page-numbers" 
+                  <Checkbox
+                    id="page-numbers"
                     checked={includePageNumbers}
                     onCheckedChange={(c) => setIncludePageNumbers(!!c)}
                     disabled={!isReadyToFormat}
@@ -193,38 +274,62 @@ export default function DocumentDetail() {
                 <Separator />
 
                 {document.status === "uploaded" ? (
-                   <Button 
-                    className="w-full rounded-xl py-6 text-lg shadow-lg shadow-primary/25" 
+                  <Button
+                    className="w-full rounded-xl py-6 text-lg shadow-lg shadow-primary/25"
                     onClick={() => analyze.mutate(id)}
                     disabled={analyze.isPending}
                   >
                     {analyze.isPending ? "Analyzing..." : "Start AI Analysis"}
                   </Button>
                 ) : (
-                  <Button 
-                    className="w-full rounded-xl py-6 text-lg shadow-lg shadow-primary/25" 
+                  <Button
+                    className="w-full rounded-xl py-6 text-lg shadow-lg shadow-primary/25"
                     onClick={handleFormat}
                     disabled={!isReadyToFormat || formatDoc.isPending || !templateId}
                   >
                     {formatDoc.isPending ? "Formatting..." : "Apply Formatting"}
                   </Button>
                 )}
-               
+
               </CardContent>
             </Card>
           </div>
 
           {/* Right Column: Visualization/Preview */}
           <div className="lg:col-span-2 space-y-6">
+            {/* Template Selector - Show for analyzed documents */}
+            {isReadyToFormat && templates && templates.length > 0 && (
+              <Card className="rounded-2xl shadow-sm border-border">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <LayoutTemplate className="w-5 h-5 text-primary" />
+                    Quick Apply Template
+                  </CardTitle>
+                  <CardDescription>
+                    Apply professional formatting instantly
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <TemplateSelector
+                    templates={templates}
+                    selectedTemplateId={selectedTemplateId}
+                    onSelect={setSelectedTemplateId}
+                    onApply={() => applyTemplate.mutate()}
+                    isApplying={applyTemplate.isPending}
+                  />
+                </CardContent>
+              </Card>
+            )}
+
             <Tabs defaultValue="structure" className="w-full">
               <TabsList className="w-full justify-start p-1 bg-muted/50 rounded-xl mb-4">
                 <TabsTrigger value="structure" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm">Structure Map</TabsTrigger>
                 <TabsTrigger value="code" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm">Generated Code</TabsTrigger>
                 {document.formattedStoragePath && (
-                   <TabsTrigger value="preview" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm">Result Preview</TabsTrigger>
+                  <TabsTrigger value="preview" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm">Result Preview</TabsTrigger>
                 )}
               </TabsList>
-              
+
               <TabsContent value="structure" className="mt-0">
                 <Card className="rounded-2xl border-border min-h-[500px] overflow-hidden">
                   <CardHeader className="border-b bg-muted/30">
@@ -245,10 +350,10 @@ export default function DocumentDetail() {
                   </CardContent>
                 </Card>
               </TabsContent>
-              
+
               <TabsContent value="code" className="mt-0">
                 <Card className="rounded-2xl border-border min-h-[500px] bg-[#1e1e1e] text-white overflow-hidden">
-                   <CardHeader className="border-b border-white/10 bg-white/5">
+                  <CardHeader className="border-b border-white/10 bg-white/5">
                     <CardTitle className="text-sm font-medium uppercase tracking-wider text-white/70">Python Engine</CardTitle>
                   </CardHeader>
                   <ScrollArea className="h-[500px] p-6 font-mono text-sm">
@@ -264,9 +369,7 @@ export default function DocumentDetail() {
           </div>
         </div>
       </main>
-      
-      <MobileNav />
-    </div>
+    </>
   );
 }
 
@@ -282,15 +385,12 @@ function UploadIcon() {
 
 function DetailSkeleton() {
   return (
-     <div className="min-h-screen bg-background md:pl-64">
-      <Navigation />
-      <div className="max-w-7xl mx-auto px-4 py-12">
-        <Skeleton className="h-12 w-1/2 mb-4" />
-        <Skeleton className="h-6 w-1/4 mb-12" />
-        <div className="grid grid-cols-3 gap-8">
-          <Skeleton className="col-span-1 h-[600px] rounded-2xl" />
-          <Skeleton className="col-span-2 h-[600px] rounded-2xl" />
-        </div>
+    <div className="max-w-7xl mx-auto px-4 py-12">
+      <Skeleton className="h-12 w-1/2 mb-4" />
+      <Skeleton className="h-6 w-1/4 mb-12" />
+      <div className="grid grid-cols-3 gap-8">
+        <Skeleton className="col-span-1 h-[600px] rounded-2xl" />
+        <Skeleton className="col-span-2 h-[600px] rounded-2xl" />
       </div>
     </div>
   );
@@ -320,5 +420,3 @@ function StructureVisualizer({ data }: { data: any }) {
     </ScrollArea>
   );
 }
-
-import { Upload } from "lucide-react";

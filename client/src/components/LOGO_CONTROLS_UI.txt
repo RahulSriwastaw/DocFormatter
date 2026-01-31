@@ -1,0 +1,90 @@
+// Logo Controls UI - Add to DocumentDetail.tsx after logo upload section
+// Insert this code after the logo upload Input component (around line 322)
+
+{/* Logo Position Controls */ }
+{
+    logoPath && (
+        <div className="space-y-4 pt-4 border-t">
+            <div className="space-y-2">
+                <Label>Logo Position</Label>
+                <div className="flex gap-2">
+                    <Button
+                        type="button"
+                        variant={logoPosition === 'left' ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setLogoPosition('left')}
+                    >
+                        Left
+                    </Button>
+                    <Button
+                        type="button"
+                        variant={logoPosition === 'center' ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setLogoPosition('center')}
+                    >
+                        Center
+                    </Button>
+                    <Button
+                        type="button"
+                        variant={logoPosition === 'right' ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setLogoPosition('right')}
+                    >
+                        Right
+                    </Button>
+                </div>
+            </div>
+
+            <div className="space-y-2">
+                <Label>Logo Size: {logoSize.toFixed(1)} inches</Label>
+                <input
+                    type="range"
+                    min="0.5"
+                    max="3.0"
+                    step="0.1"
+                    value={logoSize}
+                    onChange={(e) => setLogoSize(parseFloat(e.target.value))}
+                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                />
+                <div className="flex justify-between text-xs text-muted-foreground">
+                    <span>0.5"</span>
+                    <span>3.0"</span>
+                </div>
+            </div>
+
+            <div className="space-y-2">
+                <Label>Logo Opacity: {logoOpacity}%</Label>
+                <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="5"
+                    value={logoOpacity}
+                    onChange={(e) => setLogoOpacity(parseInt(e.target.value))}
+                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                />
+                <div className="flex justify-between text-xs text-muted-foreground">
+                    <span>0%</span>
+                    <span>100%</span>
+                </div>
+            </div>
+
+            <div className="flex items-center space-x-2">
+                <Checkbox
+                    id="logoFirstPage"
+                    checked={logoFirstPageOnly}
+                    onCheckedChange={(checked) => setLogoFirstPageOnly(checked as boolean)}
+                />
+                <Label htmlFor="logoFirstPage" className="cursor-pointer">
+                    Show logo on first page only
+                </Label>
+            </div>
+        </div>
+    )
+}
+
+// Don't forget to add state variables at the top (around line 43):
+// const [logoPosition, setLogoPosition] = useState<'left' | 'center' | 'right'>('right');
+// const [logoOpacity, setLogoOpacity] = useState(100);
+// const [logoSize, setLogoSize] = useState(1.0);
+// const [logoFirstPageOnly, setLogoFirstPageOnly] = useState(false);

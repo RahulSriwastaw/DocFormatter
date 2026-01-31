@@ -14,7 +14,7 @@ export function useDocuments() {
     refetchInterval: (query) => {
       const data = query?.state?.data;
       if (!data || !Array.isArray(data)) return false;
-      const processing = data.some((d: any) => 
+      const processing = data.some((d: any) =>
         ["uploaded", "analyzing", "formatting"].includes(d.status)
       );
       return processing ? 5000 : false;
@@ -44,18 +44,18 @@ export function useDocument(id: number) {
 export function useCreateDocument() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  
+
   return useMutation({
     mutationFn: async (data: DocumentInput) => {
       // Validate input against schema
       const validated = api.documents.create.input.parse(data);
-      
+
       const res = await fetch(api.documents.create.path, {
         method: api.documents.create.method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(validated),
       });
-      
+
       if (!res.ok) {
         if (res.status === 400) {
           const error = await res.json();
@@ -85,14 +85,14 @@ export function useCreateDocument() {
 export function useAnalyzeDocument() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  
+
   return useMutation({
     mutationFn: async (id: number) => {
       const url = buildUrl(api.documents.analyze.path, { id });
       const res = await fetch(url, {
         method: api.documents.analyze.method,
       });
-      
+
       if (!res.ok) throw new Error("Failed to start analysis");
       return api.documents.analyze.responses[200].parse(await res.json());
     },
@@ -117,18 +117,18 @@ export function useAnalyzeDocument() {
 export function useFormatDocument() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  
+
   return useMutation({
     mutationFn: async ({ id, options }: { id: number, options: FormatOptionsInput }) => {
       const validated = api.documents.format.input.parse(options);
       const url = buildUrl(api.documents.format.path, { id });
-      
+
       const res = await fetch(url, {
         method: api.documents.format.method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(validated),
       });
-      
+
       if (!res.ok) throw new Error("Failed to start formatting");
       return api.documents.format.responses[200].parse(await res.json());
     },
@@ -143,6 +143,36 @@ export function useFormatDocument() {
     onError: (error) => {
       toast({
         title: "Formatting Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  });
+}
+
+export function useDeleteDocument() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async (id: number) => {
+      const url = buildUrl(api.documents.delete.path, { id });
+      const res = await fetch(url, {
+        method: api.documents.delete.method,
+      });
+
+      if (!res.ok) throw new Error("Failed to delete document");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.documents.list.path] });
+      toast({
+        title: "Document Deleted",
+        description: "The document has been permanently deleted.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Delete Failed",
         description: error.message,
         variant: "destructive",
       });

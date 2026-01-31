@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { FileText, Home, Layout, PlusCircle } from "lucide-react";
+import { FileText, Home, Layout, PlusCircle, Layers } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function Navigation() {
@@ -8,6 +8,7 @@ export function Navigation() {
   const navItems = [
     { href: "/", label: "Home", icon: Home },
     { href: "/dashboard", label: "Dashboard", icon: Layout },
+    { href: "/batch", label: "Batch Process", icon: Layers },
     { href: "/new", label: "New Document", icon: PlusCircle },
   ];
 
@@ -55,7 +56,7 @@ export function Navigation() {
 
 export function MobileNav() {
   const [location] = useLocation();
-  
+
   const navItems = [
     { href: "/", icon: Home },
     { href: "/dashboard", icon: Layout },
@@ -64,23 +65,23 @@ export function MobileNav() {
 
   return (
     <div className="fixed bottom-0 left-0 w-full bg-card border-t border-border p-2 md:hidden z-50 flex justify-around items-center">
-       {navItems.map((item) => {
-          const isActive = location === item.href;
-          return (
-            <Link key={item.href} href={item.href}>
-              <div
-                className={cn(
-                  "p-3 rounded-full transition-all duration-200 cursor-pointer",
-                  isActive
-                    ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
-                    : "text-muted-foreground hover:bg-muted"
-                )}
-              >
-                <item.icon className="w-6 h-6" />
-              </div>
-            </Link>
-          );
-        })}
+      {navItems.map((item) => {
+        const isActive = location === item.href;
+        return (
+          <Link key={item.href} href={item.href}>
+            <div
+              className={cn(
+                "p-3 rounded-full transition-all duration-200 cursor-pointer",
+                isActive
+                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
+                  : "text-muted-foreground hover:bg-muted"
+              )}
+            >
+              <item.icon className="w-6 h-6" />
+            </div>
+          </Link>
+        );
+      })}
     </div>
   );
 }

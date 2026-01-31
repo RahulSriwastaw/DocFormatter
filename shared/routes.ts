@@ -74,6 +74,14 @@ export const api = {
         200: z.object({ url: z.string() }),
         404: errorSchemas.notFound,
       },
+    },
+    delete: {
+      method: 'DELETE' as const,
+      path: '/api/documents/:id',
+      responses: {
+        204: z.void(),
+        404: errorSchemas.notFound,
+      },
     }
   },
   templates: {
@@ -83,6 +91,39 @@ export const api = {
       responses: {
         200: z.array(z.custom<typeof templates.$inferSelect>()),
       },
+    }
+  },
+  batch: {
+    process: {
+      method: 'POST' as const,
+      path: '/api/batch/process',
+      input: z.object({
+        documentIds: z.array(z.number()),
+        options: formatOptionsSchema
+      }),
+      responses: {
+        200: z.object({ jobId: z.string() })
+      }
+    },
+    status: {
+      method: 'GET' as const,
+      path: '/api/batch/:jobId/status',
+      responses: {
+        200: z.object({
+          status: z.enum(['pending', 'processing', 'completed', 'failed']),
+          progress: z.number(),
+          message: z.string().optional()
+        }),
+        404: errorSchemas.notFound
+      }
+    },
+    download: {
+      method: 'GET' as const,
+      path: '/api/batch/:jobId/download',
+      responses: {
+        200: z.object({ url: z.string() }),
+        404: errorSchemas.notFound
+      }
     }
   }
 };

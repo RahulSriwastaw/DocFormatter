@@ -1,0 +1,21 @@
+
+> rest-express@1.0.0 dev
+> cross-env NODE_ENV=development tsx server/index.ts
+
+C:\Users\For Animation\Downloads\Scratch-Dev\Scratch-Dev\node_modules\pg-pool\index.js:45
+    Error.captureStackTrace(err)
+          ^
+
+Error: getaddrinfo ENOTFOUND db.utllmrbjqxylibmvthte.supabase.co
+    at C:\Users\For Animation\Downloads\Scratch-Dev\Scratch-Dev\node_modules\pg-pool\index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async <anonymous> (C:\Users\For Animation\Downloads\Scratch-Dev\Scratch-Dev\node_modules\src\node-postgres\session.ts:104:19)
+    at async DatabaseStorage.getTemplates (C:\Users\For Animation\Downloads\Scratch-Dev\Scratch-Dev\server\storage.ts:48:12)
+    at async seedTemplates (C:\Users\For Animation\Downloads\Scratch-Dev\Scratch-Dev\server\routes.ts:338:20) {
+  errno: -3008,
+  code: 'ENOTFOUND',
+  syscall: 'getaddrinfo',
+  hostname: 'db.utllmrbjqxylibmvthte.supabase.co'
+}
+
+Node.js v24.13.0

@@ -1,0 +1,208 @@
+{
+    "tech_stack": [
+        "TypeScript",
+        "Express",
+        "PostgreSQL",
+        "React",
+        "Anthropic Claude"
+    ],
+    "features": [
+        {
+            "name": "Documents API",
+            "description": "CRUD and processing operations for documents",
+            "files": [
+                "server/routes.ts",
+                "server/storage.ts"
+            ],
+            "api_doc": {
+                "openapi": "3.0.0",
+                "paths": {
+                    "/api/documents": {
+                        "get": {
+                            "summary": "List all documents",
+                            "responses": {
+                                "200": {
+                                    "description": "List of documents"
+                                }
+                            }
+                        },
+                        "post": {
+                            "summary": "Create a new document",
+                            "requestBody": {
+                                "content": {
+                                    "application/json": {
+                                        "schema": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            },
+                            "responses": {
+                                "201": {
+                                    "description": "Document created"
+                                }
+                            }
+                        }
+                    },
+                    "/api/documents/{id}": {
+                        "get": {
+                            "summary": "Get document details",
+                            "parameters": [
+                                {
+                                    "name": "id",
+                                    "in": "path",
+                                    "required": true,
+                                    "schema": {
+                                        "type": "integer"
+                                    }
+                                }
+                            ],
+                            "responses": {
+                                "200": {
+                                    "description": "Document details"
+                                },
+                                "404": {
+                                    "description": "Not found"
+                                }
+                            }
+                        }
+                    },
+                    "/api/documents/{id}/analyze": {
+                        "post": {
+                            "summary": "Start document analysis",
+                            "parameters": [
+                                {
+                                    "name": "id",
+                                    "in": "path",
+                                    "required": true,
+                                    "schema": {
+                                        "type": "integer"
+                                    }
+                                }
+                            ],
+                            "responses": {
+                                "200": {
+                                    "description": "Analysis started"
+                                }
+                            }
+                        }
+                    },
+                    "/api/documents/{id}/format": {
+                        "post": {
+                            "summary": "Start document formatting",
+                            "parameters": [
+                                {
+                                    "name": "id",
+                                    "in": "path",
+                                    "required": true,
+                                    "schema": {
+                                        "type": "integer"
+                                    }
+                                }
+                            ],
+                            "requestBody": {
+                                "content": {
+                                    "application/json": {
+                                        "schema": {
+                                            "type": "object",
+                                            "description": "Formatting options"
+                                        }
+                                    }
+                                }
+                            },
+                            "responses": {
+                                "200": {
+                                    "description": "Formatting started"
+                                }
+                            }
+                        }
+                    },
+                    "/api/documents/{id}/download": {
+                        "get": {
+                            "summary": "Get download URL for formatted document",
+                            "parameters": [
+                                {
+                                    "name": "id",
+                                    "in": "path",
+                                    "required": true,
+                                    "schema": {
+                                        "type": "integer"
+                                    }
+                                }
+                            ],
+                            "responses": {
+                                "200": {
+                                    "description": "Download URL"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "Templates API",
+            "description": "Manage formatting templates",
+            "files": [
+                "server/routes.ts",
+                "server/storage.ts"
+            ],
+            "api_doc": {
+                "openapi": "3.0.0",
+                "paths": {
+                    "/api/templates": {
+                        "get": {
+                            "summary": "List all templates",
+                            "responses": {
+                                "200": {
+                                    "description": "List of templates"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "Object Storage API",
+            "description": "Handle file uploads and downloads",
+            "files": [
+                "server/replit_integrations/object_storage/routes.ts"
+            ],
+            "api_doc": {
+                "openapi": "3.0.0",
+                "paths": {
+                    "/api/uploads/request-url": {
+                        "post": {
+                            "summary": "Request upload URL",
+                            "responses": {
+                                "200": {
+                                    "description": "Upload URL and path"
+                                }
+                            }
+                        }
+                    },
+                    "/api/uploads/local": {
+                        "put": {
+                            "summary": "Local file upload (dev only)",
+                            "parameters": [
+                                {
+                                    "name": "path",
+                                    "in": "query",
+                                    "schema": {
+                                        "type": "string"
+                                    }
+                                }
+                            ],
+                            "responses": {
+                                "200": {
+                                    "description": "Success"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

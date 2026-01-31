@@ -83,5 +83,59 @@ export function registerObjectStorageRoutes(app: Express): void {
       return res.status(500).json({ error: "Failed to serve object" });
     }
   });
+  /**
+   * Local upload handler (Mock for GCS signed URL)
+   */
+  app.put("/api/uploads/local", async (req, res) => {
+    try {
+      const targetPath = req.query.path as string;
+      if (!targetPath) {
+        return res.status(400).json({ error: "Missing path query param" });
+      }
+
+      // Ensure directory exists
+      const fs = await import("fs");
+      const path = await import("path");
+      const { bucketName, objectName } = parseObjectPathForLocal(targetPath);
+
+      // We need to map the bucketName/objectName back to a local path
+      // In localStorage.ts, MockBucket uses process.cwd()/uploads/<bucketName>
+      const localBasePath = path.join(process.cwd(), "uploads", bucketName);
+      const localFilePath = path.join(localBasePath, objectName);
+      const localDir = path.dirname(localFilePath);
+
+      if (!fs.existsSync(localDir)) {
+        fs.mkdirSync(localDir, { recursive: true });
+      }
+
+      const writeStream = fs.createWriteStream(localFilePath);
+      req.pipe(writeStream);
+
+      writeStream.on("finish", () => {
+        res.status(200).json({ success: true });
+      });
+
+      writeStream.on("error", (err) => {
+        console.error("File write error:", err);
+        res.status(500).json({ error: "Failed to write file" });
+      });
+
+    } catch (error) {
+      console.error("Local upload error:", error);
+      res.status(500).json({ error: "Failed to upload file locally" });
+    }
+  });
+
+  function parseObjectPathForLocal(pathStr: string) {
+    // Expecting /bucket/object/path
+    if (!pathStr.startsWith("/")) pathStr = "/" + pathStr;
+    const parts = pathStr.split("/");
+    // parts[0] is empty, parts[1] is bucket
+    return {
+      bucketName: parts[1],
+      objectName: parts.slice(2).join("/")
+    };
+  }
+
 }
 

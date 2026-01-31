@@ -1,0 +1,253 @@
+{
+  "meta": {
+    "project": "AI-Powered Document Formatting Tool",
+    "date": "2026-01-29",
+    "prepared_by": "Product Team"
+  },
+  "product_overview": "An AI-assisted document formatting tool that reads Word/Text files, identifies original content structure without altering text, and applies formatting programmatically through backend code, ensuring zero content loss and professional document output.",
+  "core_goals": [
+    "Ensure zero content loss preserving original text exactly",
+    "Utilize AI to analyze document structure and generate formatting code, not direct content edits",
+    "Support batch processing of multiple documents simultaneously",
+    "Produce professional documents with headers, footers, logos, and standardized styles"
+  ],
+  "key_features": [
+    "AI-Powered Content Analysis to identify headers, questions, tables, lists, and formatting needs without modifying text",
+    "Code-Based Formatting Engine using generated Python code with python-docx to apply styles and layout",
+    "Header and Footer Management including logo upload, page numbers, custom text, and positioning",
+    "Logo Upload with support for PNG, JPG, JPEG, SVG formats and adjustable positioning and opacity",
+    "Batch Processing allowing upload and simultaneous processing of up to 50 files with progress tracking",
+    "Multiple Download Options including individual DOCX/PDF and zipped archives",
+    "Template Library offering pre-built formatting templates for common document types",
+    "Custom Style Editor to customize fonts, colors, spacing, and alignment",
+    "Comparison View showing side-by-side original, AI-identified structure, and formatted output",
+    "Undo/Redo and Version History for formatting steps and configuration management"
+  ],
+  "user_flow_summary": [
+    "User uploads one or multiple document files via drag-and-drop or file picker",
+    "AI analyzes uploaded document(s) to identify structure and formatting needs (e.g., headers, questions, tables)",
+    "User reviews and confirms or edits the AI-identified structure",
+    "User optionally uploads logos and customizes header/footer text and placement",
+    "User applies formatting which triggers backend code generation and execution to produce formatted output",
+    "User previews and downloads formatted files individually or as batch ZIP archives in DOCX or PDF formats",
+    "User can view comparison between original, analysis, and formatted output to ensure accuracy",
+    "User may undo formatting steps or restore previous versions if needed"
+  ],
+  "validation_criteria": [
+    "No loss of content verified by text and character count comparison",
+    "Formatted documents accurately reflect AI-identified structure and user-approved templates",
+    "Headers, footers, logos, and page numbering correctly applied and positioned",
+    "Batch processing completes all files within defined performance limits with no errors",
+    "User interface supports intuitive upload, review, editing, and download workflows",
+    "Security measures ensure temporary file storage with automatic deletion and encrypted transmission",
+    "Error handling provides clear, actionable messages and recovery options for large batch processing"
+  ],
+  "code_summary": {
+    "tech_stack": [
+      "TypeScript",
+      "Express",
+      "PostgreSQL",
+      "React",
+      "Anthropic Claude"
+    ],
+    "features": [
+      {
+        "name": "Documents API",
+        "description": "CRUD and processing operations for documents",
+        "files": [
+          "server/routes.ts",
+          "server/storage.ts"
+        ],
+        "api_doc": {
+          "openapi": "3.0.0",
+          "paths": {
+            "/api/documents": {
+              "get": {
+                "summary": "List all documents",
+                "responses": {
+                  "200": {
+                    "description": "List of documents"
+                  }
+                }
+              },
+              "post": {
+                "summary": "Create a new document",
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "201": {
+                    "description": "Document created"
+                  }
+                }
+              }
+            },
+            "/api/documents/{id}": {
+              "get": {
+                "summary": "Get document details",
+                "parameters": [
+                  {
+                    "name": "id",
+                    "in": "path",
+                    "required": true,
+                    "schema": {
+                      "type": "integer"
+                    }
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Document details"
+                  },
+                  "404": {
+                    "description": "Not found"
+                  }
+                }
+              }
+            },
+            "/api/documents/{id}/analyze": {
+              "post": {
+                "summary": "Start document analysis",
+                "parameters": [
+                  {
+                    "name": "id",
+                    "in": "path",
+                    "required": true,
+                    "schema": {
+                      "type": "integer"
+                    }
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Analysis started"
+                  }
+                }
+              }
+            },
+            "/api/documents/{id}/format": {
+              "post": {
+                "summary": "Start document formatting",
+                "parameters": [
+                  {
+                    "name": "id",
+                    "in": "path",
+                    "required": true,
+                    "schema": {
+                      "type": "integer"
+                    }
+                  }
+                ],
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "description": "Formatting options"
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "200": {
+                    "description": "Formatting started"
+                  }
+                }
+              }
+            },
+            "/api/documents/{id}/download": {
+              "get": {
+                "summary": "Get download URL for formatted document",
+                "parameters": [
+                  {
+                    "name": "id",
+                    "in": "path",
+                    "required": true,
+                    "schema": {
+                      "type": "integer"
+                    }
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Download URL"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "Templates API",
+        "description": "Manage formatting templates",
+        "files": [
+          "server/routes.ts",
+          "server/storage.ts"
+        ],
+        "api_doc": {
+          "openapi": "3.0.0",
+          "paths": {
+            "/api/templates": {
+              "get": {
+                "summary": "List all templates",
+                "responses": {
+                  "200": {
+                    "description": "List of templates"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "Object Storage API",
+        "description": "Handle file uploads and downloads",
+        "files": [
+          "server/replit_integrations/object_storage/routes.ts"
+        ],
+        "api_doc": {
+          "openapi": "3.0.0",
+          "paths": {
+            "/api/uploads/request-url": {
+              "post": {
+                "summary": "Request upload URL",
+                "responses": {
+                  "200": {
+                    "description": "Upload URL and path"
+                  }
+                }
+              }
+            },
+            "/api/uploads/local": {
+              "put": {
+                "summary": "Local file upload (dev only)",
+                "parameters": [
+                  {
+                    "name": "path",
+                    "in": "query",
+                    "schema": {
+                      "type": "string"
+                    }
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}
